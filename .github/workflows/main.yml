@@ -31,12 +31,11 @@ jobs:
           key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }} # Ключ кэша: ОС-pip-хеш_requirements.txt
           restore-keys: |
             ${{ runner.os }}-pip-
-
+      
       - name: Install dependencies # Шаг для установки зависимостей
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-        if: steps.cache-pip.outputs.cache-hit != 'true' # Устанавливаем, только если кэш не найден
 
   # ------------ ЗАДАНИЕ 2: МОДУЛЬНЫЕ ТЕСТЫ (UNIT TESTS) ------------
   unit_tests:
@@ -59,13 +58,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pip-
 
-      - name: Install dependencies # Устанавливаем зависимости (они могут быть не в кеше pip, а в virtualenv)
-        # Если build job создал virtualenv, то его надо сохранить как artifact.
-        # Для GitHub Actions обычно проще кэшировать ~/.cache/pip и переустанавливать в каждом job
-        # или использовать один job для build+test.
-        # Если вы все же хотите передавать virtualenv, то его нужно упаковать в artifact.
+      - name: Install dependencies # Устанавливаем зависимости
         run: |
-                  python -m pip install --upgrade pip
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Run unit tests # Запускаем модульные тесты
